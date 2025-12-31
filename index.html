@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Expense Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="style.css">
+<body>
+
+<h1>Expense Tracker</h1>
+<div class="card" style="display:flex; justify-content:space-around; margin-bottom:20px;">
+  <div style="text-align:center;">
+    <h3 style="color:#0f0;">Total Income</h3>
+    <p id="total-income" style="font-size:1.2rem;">$1000</p>
+  </div>
+  <div style="text-align:center;">
+    <h3 style="color:#f00;">Total Expense</h3>
+    <p id="total-expense" style="font-size:1.2rem;"></p>
+  </div>
+  <div style="text-align:center;">
+    <h3 style="color:#0ff;">Balance</h3>
+    <p id="total-balance" style="font-size:1.2rem;"></p>
+  </div>
+</div>
+
+<div class="card">
+  <div class="input-section">
+    <input type="text" id="category-input" placeholder="Enter category or note">
+    <input type="number" id="amount-input" placeholder="Amount">
+    <select id="type-select">
+      <option value="expense">Expense</option>
+      <option value="income">Income</option>
+    </select>
+    <select id="currency-select">
+      <option value="$">USD $</option>
+      <option value="₨">PKR ₨</option>
+    </select>
+    <input type="date" id="date-input">
+    <button id="add-btn">Add</button>
+  </div>
+</div>
+
+<div class="card">
+  <h2 style="color:#ffd700; margin-bottom:20px;">Expenses List</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Category / Note</th>
+        <th>Amount</th>
+        <th>Date</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody id="expense-table-body"></tbody>
+    <tfoot>
+      <tr>
+        <td>Total Expenses:</td>
+        <td id="total-amount"></td>
+        <td></td>
+        <td></td>
+      </tr>
+    </tfoot>
+  </table>
+</div>
+
+<script>
+let expenses = [];
+const categoryColors = {};
+
+function getRandomColor() {
+  const colors = ["#FFB6C1","#87CEFA","#90EE90","#FFA07A","#9370DB","#FFD700","#00CED1","#FF69B4"];
+  return colors[Math.floor(Math.random()*colors.length)];
+}
+
+const categoryInput = document.getElementById('category-input');
+const amountInput = document.getElementById('amount-input');
+const dateInput = document.getElementById('date-input');
+const addBtn = document.getElementById('add-btn');
+const expenseTableBody = document.getElementById('expense-table-body');
+const totalAmountCell = document.getElementById('total-amount');
+const currencySelect = document.getElementById('currency-select');
+const typeSelect = document.getElementById('type-select');
+
+function updateTotals(){
+  let totalIncome = 1000;
+  let totalExpense = 0;
+  const currency = currencySelect.value;
+
+  expenses.forEach(e=>{
+    if(e.type === 'income'){
+      totalIncome += e.amount;
+    } else {
+      totalExpense += e.amount;
+    }
+  });
+
+  document.getElementById('total-income').textContent = currency + totalIncome.toFixed(2);
+  document.getElementById('total-expense').textContent = currency + totalExpense.toFixed(2);
+  document.getElementById('total-balance').textContent = currency + (totalIncome - totalExpense).toFixed(2);
+  totalAmountCell.textContent = currency + totalExpense.toFixed(2);
+}
+
+addBtn.addEventListener('click', ()=>{
+  const category = categoryInput.value.trim();
+  const amount = Number(amountInput.value);
+  const date = dateInput.value;
+  const currency = currencySelect.value;
+  const type = typeSelect.value;
+
+  if(!category) return alert('Enter a category or note.');
+  if(!amount || amount<=0) return alert('Enter valid amount.');
+  if(!date) return alert('Select a date.');
+
+  const expense = {category, amount, date, currency, type};
+  expenses.push(expense);
+
+  const newRow = expenseTableBody.insertRow();
+  const catCell = newRow.insertCell();
+  catCell.textContent = expense.category;
+  catCell.style.color = getRandomColor();
+  newRow.insertCell().textContent = expense.currency + expense.amount.toFixed(2);
+  newRow.insertCell().textContent = expense.date;
+
+  const deleteCell = newRow.insertCell();
+  const deleteBtn = document.createElement('button');
+  deleteBtn.innerHTML = '<i class="fa-solid fa-trash"></i>';
+  deleteBtn.classList.add('delete-btn');
+  deleteBtn.onclick = ()=>{
+    expenses.splice(expenses.indexOf(expense),1);
+    newRow.remove();
+    updateTotals();
+  };
+  deleteCell.appendChild(deleteBtn);
+
+  categoryInput.value='';
+  amountInput.value='';
+  dateInput.value='';
+
+  updateTotals();
+});
+</script>
+
+</body>
+</html>
